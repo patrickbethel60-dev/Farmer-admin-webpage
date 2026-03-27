@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Allows special characters and proper text encoding -->
+    <meta charset="UTF-8">
+
+    <!-- Makes the page scale properly on phones and tablets -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Title that appears in the browser tab -->
+    <title>Farmer Admin - Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+/* Styles applied to the entire page body
+   body {
+
+   Uses flexbox layout for positioning 
+            display: flex;
+
+   Makes the page height equal to the screen height
+            height: 100vh;
+
+   Sets the page background color 
+            background-color: #f0f0f0;
+        }*/
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: #f0f0f0;
+        }
+
+        .left-panel {
+            width: 50%;
+            background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .right-panel {
+            width: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+        }
+
+        .login-box {
+            width: 350px;
+            padding: 40px;
+        }
+
+        .login-box h2 {
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+
+        .login-box p {
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #2e7d32;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #1b5e20;
+        }
+
+        .error-msg {
+            color: red;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Left side image panel -->
+    <div class="left-panel"></div>
+
+<!-- Right side panel containing login form -->
+    <div class="right-panel">
+
+        <!-- Login container -->
+        <div class="login-box">
+
+            <!-- Main heading -->
+            <h2>Welcome Back</h2>
+
+            <!-- Small description text -->
+            <p>Sign in to your admin account</p>
+
+<!-- Username input section -->
+            <div class="form-group">
+
+                <!-- Label for username -->
+                <label>Username</label>
+
+                <!-- Text input for username -->
+                <input type="text" id="username" placeholder="Enter username" />
+            </div>
+
+            <!-- Password input section -->
+            <div class="form-group">
+
+                <!-- Password label -->
+                <label>Password</label>
+
+                <!-- Password input field (hidden text) -->
+                <input type="password" id="password" placeholder="Enter password" />
+            </div>
+
+            <!-- Login button that runs the login() function -->
+            <button class="login-btn" onclick="login()">Sign In</button>
+
+            <!-- Error message shown if login fails -->
+            <p class="error-msg" id="error-msg">Invalid username or password</p>
+        </div>
+    </div>
+
+    <script>
+        // Function that runs when the login button is clicked
+        function login() {
+            // Get the username typed in the input box
+            const username = document.getElementById('username').value;
+
+            // Get the password typed in the input box
+            const password = document.getElementById('password').value;
+
+            // Send login request to the backend server
+            fetch('http://localhost:3000/login', {
+
+                // HTTP request type
+                method: 'POST',
+
+                // Tell the server we are sending JSON data
+                headers: { 'Content-Type': 'application/json' },
+
+                // Convert username and password into JSON format
+                body: JSON.stringify({ username, password })
+            })
+            // Convert server response to JSON
+            .then(res => res.json())
+
+            // Handle the returned data
+            .then(data => {
+
+                // If login was successful
+                if (data.message === 'Login successful') {
+                     // Redirect the user to the dashboard page
+                    window.location.href = 'dashboard.html';
+                } else {
+                    // Show error message if login fails
+                    document.getElementById('error-msg').style.display = 'block';
+                }
+            })
+             // If the request fails (server error)
+            .catch(err => {
+                // Show the error message if there is a network or server error
+                document.getElementById('error-msg').style.display = 'block';
+            });
+        }
+
+        // Allow pressing Enter to login
+        document.addEventListener('keypress', function(e) {
+            // If the key pressed is Enter, Run the login function
+            if (e.key === 'Enter') login();
+        });
+    </script>
+
+</body>
+</html>

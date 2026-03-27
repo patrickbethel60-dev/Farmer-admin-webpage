@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Detail</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body { display: flex; background-color: #f4f4f4; }
+
+        .sidebar {
+            width: 220px;
+            background-color: #2e7d32;
+            min-height: 100vh;
+            padding: 20px 0;
+            position: fixed;
+        }
+
+        .sidebar h2 {
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            border-bottom: 1px solid #1b5e20;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 15px 20px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover { background-color: #1b5e20; }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            padding: 15px 20px;
+            color: white;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover { background-color: #1b5e20; }
+
+        .main {
+            margin-left: 220px;
+            padding: 30px;
+            width: 100%;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: #2e7d32;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn:hover { text-decoration: underline; }
+
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background-color: #2e7d32;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+        }
+
+        .profile-header h2 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .status-active {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .info-item p {
+            font-size: 15px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .edit-btn {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-btn:hover { background-color: #1b5e20; }
+
+        .delete-btn {
+            background-color: #ffebee;
+            color: #c62828;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover { background-color: #ffcdd2; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🌱 Farmer Admin</h2>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="farmers.html">👨‍🌾 Farmers</a>
+        <a href="cooperatives.html">🏢 Cooperatives</a>
+        <a href="analytics.html">📈 Analytics</a>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <button class="back-btn" onclick="window.location.href='farmers.html'">← Back to Farmers</button>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar" id="avatar">👨‍🌾</div>
+                <div>
+                    <h2 id="farmer-name">Loading...</h2>
+                    <span id="farmer-status"></span>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Farmer ID</label>
+                    <p id="farmer-id">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Email</label>
+                    <p id="farmer-email">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Phone</label>
+                    <p id="farmer-phone">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Region</label>
+                    <p id="farmer-region">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Crop Type</label>
+                    <p id="farmer-crop">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Land Size</label>
+                    <p id="farmer-land">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Cooperative</label>
+                    <p id="farmer-cooperative">-</p>
+                </div>
+                <div class="info-item">
+                    <label>Date Added</label>
+                    <p id="farmer-date">-</p>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="edit-btn" id="edit-btn">Edit Farmer</button>
+                <button class="delete-btn" id="delete-btn">Delete Farmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get farmer ID from URL
+        const params = new URLSearchParams(window.location.search);
+        const farmerId = params.get('id');
+
+        // Load farmer details
+        fetch(`http://localhost:3000/farmers/${farmerId}`)
+            .then(res => res.json())
+            .then(farmer => {
+                document.getElementById('farmer-name').textContent = `${farmer.first_name} ${farmer.last_name}`;
+                document.getElementById('farmer-id').textContent = `#${farmer.id}`;
+                document.getElementById('farmer-email').textContent = farmer.email;
+                document.getElementById('farmer-phone').textContent = farmer.phone;
+                document.getElementById('farmer-region').textContent = farmer.region;
+                document.getElementById('farmer-crop').textContent = farmer.crop_type;
+                document.getElementById('farmer-land').textContent = `${farmer.land_size} acres`;
+                document.getElementById('farmer-cooperative').textContent = farmer.cooperative_name || 'N/A';
+                document.getElementById('farmer-date').textContent = new Date(farmer.created_at).toLocaleDateString();
+
+                const statusEl = document.getElementById('farmer-status');
+                statusEl.textContent = farmer.status;
+                statusEl.className = farmer.status === 'Active' ? 'status-active' : 'status-inactive';
+
+                // Set up edit button
+                document.getElementById('edit-btn').onclick = () => {
+                    window.location.href = `edit-farmer.html?id=${farmer.id}`;
+                };
+
+                // Set up delete button
+                document.getElementById('delete-btn').onclick = () => {
+                    if (confirm('Are you sure you want to delete this farmer?')) {
+                        fetch(`http://localhost:3000/farmers/${farmer.id}`, { method: 'DELETE' })
+                            .then(res => res.json())
+                            .then(data => {
+                                alert(data.message);
+                                window.location.href = 'farmers.html';
+                            });
+                    }
+                };
+            });
+
+        function logout() {
+            fetch('http://localhost:3000/logout', { method: 'POST' })
+                .then(() => window.location.href = 'index.html');
+        }
+    </script>
+
+</body>
+</html>

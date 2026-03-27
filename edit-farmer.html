@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Farmer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { display: flex; background-color: #f4f4f4; }
+        .sidebar { width: 220px; background-color: #2e7d32; min-height: 100vh; padding: 20px 0; position: fixed; }
+        .sidebar h2 { color: white; text-align: center; padding: 20px; font-size: 18px; border-bottom: 1px solid #1b5e20; }
+        .sidebar a { display: block; color: white; padding: 15px 20px; text-decoration: none; font-size: 14px; }
+        .sidebar a:hover { background-color: #1b5e20; }
+        .logout-btn { position: absolute; bottom: 20px; width: 100%; padding: 15px 20px; color: white; background: none; border: none; text-align: left; cursor: pointer; font-size: 14px; }
+        .logout-btn:hover { background-color: #1b5e20; }
+        .main { margin-left: 220px; padding: 30px; width: 100%; }
+        .back-btn { background: none; border: none; color: #2e7d32; font-size: 14px; cursor: pointer; margin-bottom: 20px; }
+        .back-btn:hover { text-decoration: underline; }
+        .form-card { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 800px; }
+        .form-card h2 { color: #2e7d32; margin-bottom: 25px; font-size: 20px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0; }
+        .section-title { font-size: 14px; font-weight: bold; color: #2e7d32; margin: 25px 0 15px 0; padding-bottom: 8px; border-bottom: 2px solid #e8f5e9; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+        .form-group label { font-size: 13px; color: #555; margin-bottom: 6px; font-weight: bold; }
+        .form-group input, .form-group select { padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: #2e7d32; }
+        .section-title { font-size: 14px; font-weight: bold; color: #2e7d32; margin: 25px 0 15px 0; padding-bottom: 8px; border-bottom: 2px solid #e8f5e9; }
+        .crop-item { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .crop-item input { flex: 1; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+        .crop-item select { padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+        .remove-btn { background: #ffebee; color: #c62828; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .remove-btn:hover { background: #ffcdd2; }
+        .add-crop-btn { background: #e8f5e9; color: #2e7d32; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; margin-top: 5px; }
+        .add-crop-btn:hover { background: #c8e6c9; }
+        .field-item { background: #f9f9f9; border: 1px solid #eee; border-radius: 8px; padding: 15px; margin-bottom: 12px; }
+        .field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
+        .field-group { display: flex; flex-direction: column; }
+        .field-group label { font-size: 12px; color: #555; margin-bottom: 5px; font-weight: bold; }
+        .field-group input, .field-group select { padding: 9px 11px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; outline: none; }
+        .field-group input:focus, .field-group select:focus { border-color: #2e7d32; }
+        .field-size-row { display: flex; gap: 8px; }
+        .field-size-row input { flex: 1; }
+        .field-size-row select { width: 110px; }
+        .remove-field-btn { background: #ffebee; color: #c62828; border: none; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; margin-top: 10px; }
+        .remove-field-btn:hover { background: #ffcdd2; }
+        .add-field-btn { background: #e8f5e9; color: #2e7d32; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; margin-top: 5px; }
+        .add-field-btn:hover { background: #c8e6c9; }
+        .form-actions { display: flex; gap: 10px; margin-top: 25px; }
+        .save-btn { background-color: #2e7d32; color: white; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .save-btn:hover { background-color: #1b5e20; }
+        .cancel-btn { background-color: #f5f5f5; color: #333; border: none; padding: 12px 30px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .cancel-btn:hover { background-color: #e0e0e0; }
+        .success-msg { background-color: #e8f5e9; color: #2e7d32; padding: 12px; border-radius: 6px; margin-top: 15px; display: none; font-size: 14px; }
+        .error-msg { background-color: #ffebee; color: #c62828; padding: 12px; border-radius: 6px; margin-top: 15px; display: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🌱 Farmer Admin</h2>
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="farmers.html">👨‍🌾 Farmers</a>
+        <a href="cooperatives.html">🏢 Cooperatives</a>
+        <a href="analytics.html">📈 Analytics</a>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <div class="main">
+        <button class="back-btn" onclick="history.back()">← Back</button>
+        <div class="form-card">
+            <h2>✏️ Edit Farmer</h2>
+
+            <!-- Basic Info -->
+            <div class="section-title">👤 Basic Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="first_name" />
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="last_name" />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" />
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="phone" />
+                </div>
+                <div class="form-group">
+                    <label>Region</label>
+                    <input type="text" id="region" />
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Land Info -->
+            <div class="section-title">🌍 Land Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Land Ownership</label>
+                    <select id="land_ownership">
+                        <option value="Owned">Owned</option>
+                        <option value="Leased">Leased</option>
+                        <option value="Mixed">Mixed (Owned & Leased)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Total Land Size</label>
+                    <input type="number" id="land_size" />
+                </div>
+            </div>
+
+            <!-- Fields -->
+            <div class="section-title">🗺️ Fields</div>
+            <div id="fieldsContainer"></div>
+            <button class="add-field-btn" onclick="addField()">+ Add Field</button>
+
+            <!-- Crops -->
+            <div class="section-title">🌾 Crops</div>
+            <div id="cropsContainer"></div>
+            <button class="add-crop-btn" onclick="addCrop()">+ Add Crop</button>
+
+            <!-- Financial Info -->
+            <div class="section-title">💰 Financial Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Yield Per Hectare</label>
+                    <input type="number" id="yield_per_hectare" />
+                </div>
+                <div class="form-group">
+                    <label>Annual Income ($)</label>
+                    <input type="number" id="annual_income" />
+                </div>
+                <div class="form-group">
+                    <label>Projected Annual Income ($)</label>
+                    <input type="number" id="projected_annual_income" />
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="save-btn" id="save-btn">Save Changes</button>
+                <button class="cancel-btn" onclick="history.back()">Cancel</button>
+            </div>
+            <div class="success-msg" id="success-msg">✅ Farmer updated successfully!</div>
+            <div class="error-msg" id="error-msg">❌ Failed to update farmer.</div>
+        </div>
+    </div>
+
+    <script>
+        const params   = new URLSearchParams(window.location.search);
+        const farmerId = params.get('id');
+        let cropCount  = 0;
+        let fieldCount = 0;
+        let existingCropIds  = [];
+        let existingFieldIds = [];
+
+        // Load farmer data
+        async function loadFarmer() {
+            const [farmerRes, cropsRes, fieldsRes] = await Promise.all([
+                fetch(`http://localhost:3000/farmers/${farmerId}`),
+                fetch(`http://localhost:3000/farmers/${farmerId}/crops`),
+                fetch(`http://localhost:3000/farmers/${farmerId}/fields`)
+            ]);
+            const farmer = await farmerRes.json();
+            const crops  = await cropsRes.json();
+            const fields = await fieldsRes.json();
+
+            // Fill basic info
+            document.getElementById('first_name').value  = farmer.first_name || '';
+            document.getElementById('last_name').value   = farmer.last_name  || '';
+            document.getElementById('email').value       = farmer.email      || '';
+            document.getElementById('phone').value       = farmer.phone      || '';
+            document.getElementById('region').value      = farmer.region     || '';
+            document.getElementById('status').value      = farmer.status     || 'Active';
+            document.getElementById('land_ownership').value       = farmer.land_ownership          || 'Owned';
+            document.getElementById('land_size').value            = farmer.land_size               || '';
+            document.getElementById('yield_per_hectare').value    = farmer.yield_per_hectare       || '';
+            document.getElementById('annual_income').value        = farmer.annual_income           || '';
+            document.getElementById('projected_annual_income').value = farmer.projected_annual_income || '';
+
+            // Load existing crops
+            if (crops.length > 0) {
+                crops.forEach(c => addCrop(c.crop_type, c.is_primary, c.id));
+            } else if (farmer.crop_type) {
+                addCrop(farmer.crop_type, true, null);
+            } else {
+                addCrop('', false, null);
+            }
+
+            // Load existing fields
+            if (fields.length > 0) {
+                fields.forEach(f => addField(f.field_name, f.field_size, f.size_unit, f.ownership, f.id));
+            } else {
+                addField();
+            }
+        }
+
+        // Add crop row
+        function addCrop(value = '', isPrimary = false, dbId = null) {
+            cropCount++;
+            const div = document.createElement('div');
+            div.className = 'crop-item';
+            div.id = `crop-row-${cropCount}`;
+            div.innerHTML = `
+                <input type="text" placeholder="Crop type" id="crop-type-${cropCount}" value="${value}" />
+                <select id="crop-primary-${cropCount}">
+                    <option value="0" ${!isPrimary ? 'selected' : ''}>Secondary</option>
+                    <option value="1" ${isPrimary  ? 'selected' : ''}>Primary</option>
+                </select>
+                <button class="remove-btn" onclick="removeCrop(${cropCount}, ${dbId})">Remove</button>
+            `;
+            document.getElementById('cropsContainer').appendChild(div);
+            if (dbId) existingCropIds.push({ rowId: cropCount, dbId });
+        }
+
+        async function removeCrop(rowId, dbId) {
+            if (dbId) {
+                await fetch(`http://localhost:3000/crops/${dbId}`, { method: 'DELETE' }).catch(() => {});
+            }
+            const el = document.getElementById(`crop-row-${rowId}`);
+            if (el) el.remove();
+        }
+
+        // Add field row
+        function addField(name = '', size = '', unit = 'acres', ownership = 'Owned', dbId = null) {
+            fieldCount++;
+            const div = document.createElement('div');
+            div.className = 'field-item';
+            div.id = `field-row-${fieldCount}`;
+            div.innerHTML = `
+                <div class="field-grid">
+                    <div class="field-group">
+                        <label>Field Name</label>
+                        <input type="text" placeholder="e.g. North Field" id="field-name-${fieldCount}" value="${name}" />
+                    </div>
+                    <div class="field-group">
+                        <label>Field Size</label>
+                        <div class="field-size-row">
+                            <input type="number" placeholder="Size" id="field-size-${fieldCount}" value="${size}" />
+                            <select id="field-unit-${fieldCount}">
+                                <option value="acres"    ${unit === 'acres'    ? 'selected' : ''}>Acres</option>
+                                <option value="hectares" ${unit === 'hectares' ? 'selected' : ''}>Hectares</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label>Ownership</label>
+                        <select id="field-ownership-${fieldCount}">
+                            <option value="Owned"  ${ownership === 'Owned'  ? 'selected' : ''}>Owned</option>
+                            <option value="Leased" ${ownership === 'Leased' ? 'selected' : ''}>Leased</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="remove-field-btn" onclick="removeField(${fieldCount}, ${dbId})">Remove Field</button>
+            `;
+            document.getElementById('fieldsContainer').appendChild(div);
+            if (dbId) existingFieldIds.push({ rowId: fieldCount, dbId });
+        }
+
+        async function removeField(rowId, dbId) {
+            if (dbId) {
+                await fetch(`http://localhost:3000/fields/${dbId}`, { method: 'DELETE' }).catch(() => {});
+            }
+            const el = document.getElementById(`field-row-${rowId}`);
+            if (el) el.remove();
+        }
+
+        // Save farmer
+        async function saveFarmer() {
+            const updatedFarmer = {
+                first_name:               document.getElementById('first_name').value.trim(),
+                last_name:                document.getElementById('last_name').value.trim(),
+                email:                    document.getElementById('email').value.trim(),
+                phone:                    document.getElementById('phone').value.trim(),
+                region:                   document.getElementById('region').value.trim(),
+                status:                   document.getElementById('status').value,
+                land_ownership:           document.getElementById('land_ownership').value,
+                land_size:                document.getElementById('land_size').value,
+                yield_per_hectare:        document.getElementById('yield_per_hectare').value,
+                annual_income:            document.getElementById('annual_income').value,
+                projected_annual_income:  document.getElementById('projected_annual_income').value,
+                crop_type:                document.getElementById('crop-type-1')?.value || ''
+            };
+
+            try {
+                // Update basic farmer info
+                await fetch(`http://localhost:3000/farmers/${farmerId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedFarmer)
+                });
+
+                // Save new crops (ones without a dbId)
+                const cropInputs = document.querySelectorAll('[id^="crop-type-"]');
+                for (const input of cropInputs) {
+                    const idx    = input.id.split('-')[2];
+                    const cropVal = input.value.trim();
+                    const isPrim  = document.getElementById(`crop-primary-${idx}`)?.value === '1';
+                    const existing = existingCropIds.find(c => c.rowId == idx);
+                    if (cropVal && !existing) {
+                        await fetch(`http://localhost:3000/farmers/${farmerId}/crops`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ crop_type: cropVal, is_primary: isPrim })
+                        });
+                    }
+                }
+
+                // Save new fields (ones without a dbId)
+                const fieldInputs = document.querySelectorAll('[id^="field-name-"]');
+                for (const input of fieldInputs) {
+                    const idx      = input.id.split('-')[2];
+                    const fieldSize = document.getElementById(`field-size-${idx}`)?.value;
+                    const unit      = document.getElementById(`field-unit-${idx}`)?.value;
+                    const own       = document.getElementById(`field-ownership-${idx}`)?.value;
+                    const existing  = existingFieldIds.find(f => f.rowId == idx);
+                    if (fieldSize && !existing) {
+                        await fetch(`http://localhost:3000/farmers/${farmerId}/fields`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ field_name: input.value.trim(), field_size: fieldSize, size_unit: unit, ownership: own })
+                        });
+                    }
+                }
+
+                document.getElementById('success-msg').style.display = 'block';
+                document.getElementById('error-msg').style.display   = 'none';
+                setTimeout(() => window.location.href = `farmer-detail.html?id=${farmerId}`, 1500);
+            } catch(e) {
+                document.getElementById('error-msg').style.display   = 'block';
+                document.getElementById('success-msg').style.display = 'none';
+            }
+        }
+
+        document.getElementById('save-btn').addEventListener('click', saveFarmer);
+
+        function logout() {
+            fetch('http://localhost:3000/logout', { method: 'POST' })
+                .then(() => window.location.href = 'index.html');
+        }
+
+        loadFarmer();
+    </script>
+</body>
+</html>

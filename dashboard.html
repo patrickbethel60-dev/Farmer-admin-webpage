@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body { display: flex; background-color: #f4f4f4; }
+
+        .sidebar {
+            width: 220px;
+            background-color: #2e7d32;
+            min-height: 100vh;
+            padding: 20px 0;
+            position: fixed;
+        }
+
+        .sidebar h2 {
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            border-bottom: 1px solid #1b5e20;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 15px 20px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover, .sidebar a.active { background-color: #1b5e20; }
+
+        .logout-btn {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            padding: 15px 20px;
+            color: white;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover { background-color: #1b5e20; }
+
+        .main {
+            margin-left: 220px;
+            padding: 30px;
+            width: 100%;
+        }
+
+        .top-bar {
+            margin-bottom: 25px;
+        }
+
+        .top-bar h1 { font-size: 22px; color: #333; }
+        .top-bar p { color: #777; font-size: 14px; margin-top: 5px; }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.green { background-color: #e8f5e9; }
+        .stat-icon.blue { background-color: #e3f2fd; }
+        .stat-icon.orange { background-color: #fff8e1; }
+        .stat-icon.red { background-color: #ffebee; }
+
+        .stat-info h3 {
+            font-size: 26px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .stat-info p {
+            font-size: 13px;
+            color: #777;
+            margin-top: 3px;
+        }
+
+        /* Charts Row */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .chart-card h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* Bar Chart */
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+            height: 150px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .bar {
+            width: 100%;
+            background-color: #2e7d32;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+            min-height: 4px;
+        }
+
+        .bar-label {
+            font-size: 11px;
+            color: #777;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .bar-value {
+            font-size: 12px;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        /* Crop breakdown */
+        .crop-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .crop-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .crop-item label {
+            width: 80px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .crop-bar-bg {
+            flex: 1;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .crop-bar-fill {
+            height: 100%;
+            background-color: #2e7d32;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .crop-item span {
+            font-size: 13px;
+            color: #333;
+            font-weight: bold;
+            width: 30px;
+            text-align: right;
+        }
+
+        /* Recent Farmers Table */
+        .table-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .table-card h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-card h3 a {
+            font-size: 13px;
+            color: #2e7d32;
+            text-decoration: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 13px;
+            color: #777;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody td {
+            padding: 12px;
+            font-size: 14px;
+            border-bottom: 1px solid #f9f9f9;
+            color: #333;
+        }
+
+        tbody tr:hover { background-color: #f9f9f9; }
+
+        .status-active {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>🌱 Farmer Admin</h2>
+        <a href="dashboard.html" class="active">📊 Dashboard</a>
+        <a href="farmers.html">👨‍🌾 Farmers</a>
+        <a href="cooperatives.html">🏢 Cooperatives</a>
+        <a href="analytics.html">📈 Analytics</a>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="top-bar">
+            <h1>📊 Dashboard</h1>
+            <p>Welcome back, Admin! Here's what's happening.</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon green">👨‍🌾</div>
+                <div class="stat-info">
+                    <h3 id="total-farmers">-</h3>
+                    <p>Total Farmers</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">🏢</div>
+                <div class="stat-info">
+                    <h3 id="total-coops">-</h3>
+                    <p>Cooperatives</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">✅</div>
+                <div class="stat-info">
+                    <h3 id="active-farmers">-</h3>
+                    <p>Active Farmers</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">❌</div>
+                <div class="stat-info">
+                    <h3 id="inactive-farmers">-</h3>
+                    <p>Inactive Farmers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+
+            <!-- Farmers per Cooperative Bar Chart -->
+            <div class="chart-card">
+                <h3>👨‍🌾 Farmers per Cooperative</h3>
+                <div class="bar-chart" id="bar-chart"></div>
+            </div>
+
+            <!-- Crop Breakdown -->
+            <div class="chart-card">
+                <h3>🌾 Crop Type Breakdown</h3>
+                <div class="crop-list" id="crop-list"></div>
+            </div>
+
+        </div>
+
+        <!-- Recent Farmers -->
+        <div class="table-card">
+            <h3>
+                Recently Added Farmers
+                <a href="farmers.html">View All →</a>
+            </h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Region</th>
+                        <th>Crop Type</th>
+                        <th>Cooperative</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recent-farmers"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let farmers = [];
+        let cooperatives = [];
+
+        // Load all data
+        Promise.all([
+            fetch('http://localhost:3000/farmers').then(r => r.json()),
+            fetch('http://localhost:3000/cooperatives').then(r => r.json())
+        ]).then(([farmersData, coopsData]) => {
+            farmers = farmersData;
+            cooperatives = coopsData;
+            renderDashboard();
+        });
+
+        function renderDashboard() {
+            // Stats
+            const active = farmers.filter(f => f.status === 'Active').length;
+            const inactive = farmers.filter(f => f.status === 'Inactive').length;
+
+            document.getElementById('total-farmers').textContent = farmers.length;
+            document.getElementById('total-coops').textContent = cooperatives.length;
+            document.getElementById('active-farmers').textContent = active;
+            document.getElementById('inactive-farmers').textContent = inactive;
+
+            // Bar chart - farmers per cooperative
+            const barChart = document.getElementById('bar-chart');
+            const maxFarmers = Math.max(...cooperatives.map(c =>
+                farmers.filter(f => f.cooperative_id === c.id).length
+            ));
+
+            barChart.innerHTML = cooperatives.map(coop => {
+                const count = farmers.filter(f => f.cooperative_id === coop.id).length;
+                const height = maxFarmers > 0 ? (count / maxFarmers) * 130 : 0;
+                return `
+                    <div class="bar-group">
+                        <div class="bar-value">${count}</div>
+                        <div class="bar" style="height: ${height}px"></div>
+                        <div class="bar-label">${coop.name.split(' ')[0]}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Crop breakdown
+            const cropCounts = {};
+            farmers.forEach(f => {
+                cropCounts[f.crop_type] = (cropCounts[f.crop_type] || 0) + 1;
+            });
+
+            const maxCrop = Math.max(...Object.values(cropCounts));
+            const cropList = document.getElementById('crop-list');
+            cropList.innerHTML = Object.entries(cropCounts).map(([crop, count]) => {
+                const width = maxCrop > 0 ? (count / maxCrop) * 100 : 0;
+                return `
+                    <div class="crop-item">
+                        <label>${crop}</label>
+                        <div class="crop-bar-bg">
+                            <div class="crop-bar-fill" style="width: ${width}%"></div>
+                        </div>
+                        <span>${count}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Recent farmers - last 5
+            const recent = farmers.slice(-5).reverse();
+            const tbody = document.getElementById('recent-farmers');
+            tbody.innerHTML = recent.map(farmer => `
+                <tr onclick="window.location.href='farmer-detail.html?id=${farmer.id}'" style="cursor:pointer">
+                    <td>${farmer.first_name} ${farmer.last_name}</td>
+                    <td>${farmer.region}</td>
+                    <td>${farmer.crop_type}</td>
+                    <td>${farmer.cooperative_name || 'N/A'}</td>
+                    <td>
+                        <span class="${farmer.status === 'Active' ? 'status-active' : 'status-inactive'}">
+                            ${farmer.status}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function logout() {
+            fetch('http://localhost:3000/logout', { method: 'POST' })
+                .then(() => window.location.href = 'index.html');
+        }
+    </script>
+
+</body>
+</html>
